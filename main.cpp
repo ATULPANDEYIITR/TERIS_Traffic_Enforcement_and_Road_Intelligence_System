@@ -6,7 +6,7 @@
 #include <string>
 
 namespace {
-constexpr const char* kVersion = "1.0.0";
+constexpr const char* kVersion = "1.1.0";
 
 struct SpeedScreeningResult {
     bool candidate{};
@@ -47,6 +47,7 @@ int self_test() {
     SpeedScreeningResult result;
     if (!screen_speed(60.0, 60.0, result) || result.candidate) return 1;
     if (!screen_speed(61.0, 60.0, result) || !result.candidate || std::string(result.severity) != "moderate") return 1;
+    if (!screen_speed(75.0, 60.0, result) || std::string(result.severity) != "high") return 1;
     if (!screen_speed(90.0, 60.0, result) || std::string(result.severity) != "critical") return 1;
     if (screen_speed(-1.0, 60.0, result)) return 1;
     if (screen_speed(80.0, 0.0, result)) return 1;

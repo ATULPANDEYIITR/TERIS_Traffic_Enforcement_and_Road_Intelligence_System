@@ -11,7 +11,7 @@ from typing import Sequence
 
 from . import __version__
 from .engine import build_report
-from .io import load_events, write_json_atomic
+from .io import load_events, paths_refer_to_same_file, write_json_atomic
 
 
 def _confidence_value(value: str) -> float:
@@ -80,7 +80,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             input_path = Path(__file__).resolve().parent.parent / "data" / "sample_events.json"
         else:
             input_path = args.input
-        if args.output is not None and args.output.resolve() == input_path.resolve():
+        if args.output is not None and paths_refer_to_same_file(args.output, input_path):
             raise ValueError("output path must not overwrite the input file")
         events = load_events(input_path)
         report = build_report(events, confidence)

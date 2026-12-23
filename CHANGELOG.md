@@ -2,6 +2,19 @@
 
 All notable changes to TERIS are documented here.
 
+## [1.1.0] - 2026-12-23
+
+### Improved
+
+- Reject duplicate JSON keys, non-standard non-finite JSON constants, malformed CSV rows and invalid Unicode text.
+- Require opaque hexadecimal production vehicle tokens and add explicit vehicle-class validation.
+- Apply helmet candidate screening only to events classified as two-wheelers and seatbelt candidate screening only to events classified as cars. Unknown vehicle classes do not trigger equipment rules.
+- Report per-road-segment event, flagged-event and candidate-flag counts separately.
+- Prevent report output from overwriting an input file through hard links.
+- Extend regression tests and make CI validate the generated report structure and known synthetic counts.
+- Handle malformed quoted CSV and extremely large numeric inputs as actionable validation errors instead of uncaught exceptions.
+- Convert timezone-normalization boundary overflows into a clear input-validation error.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added

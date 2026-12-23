@@ -6,6 +6,9 @@ __pycache__/
 .ruff_cache/
 .venv/
 venv/
+.tox/
+.coverage
+htmlcov/
 
 # Environment files
 .env
@@ -14,6 +17,7 @@ venv/
 
 # CMake / C++
 build/
+build-*/
 cmake-build-*/
 CMakeFiles/
 CMakeCache.txt

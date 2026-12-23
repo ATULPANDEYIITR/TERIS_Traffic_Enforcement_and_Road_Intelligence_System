@@ -8,7 +8,7 @@ from typing import Any, Iterable
 
 from .models import TrafficEvent
 
-RULE_VERSION = "1.0.0"
+RULE_VERSION = "1.1.0"
 DISCLAIMER = (
     "Decision support only. A flagged observation is not proof of an offence. "
     "A trained human reviewer must inspect the original evidence and applicable law "
@@ -52,24 +52,24 @@ def assess_event(event: TrafficEvent, minimum_confidence: float = 0.8) -> dict[s
             "explanation": "The supplied signal state and crossing indicator match the red-light screening rule.",
         })
 
-    if event.helmet_worn is False:
+    if event.vehicle_type == "two_wheeler" and event.helmet_worn is False:
         violations.append({
             "rule_id": "SAFETY-001",
             "type": "helmet_not_detected",
             "severity": "moderate",
             "observed": False,
             "threshold": True,
-            "explanation": "The observation indicates that a helmet was not detected.",
+            "explanation": "The observation indicates that a helmet was not detected for an event classified as a two-wheeler.",
         })
 
-    if event.seatbelt_worn is False:
+    if event.vehicle_type == "car" and event.seatbelt_worn is False:
         violations.append({
             "rule_id": "SAFETY-002",
             "type": "seatbelt_not_detected",
             "severity": "moderate",
             "observed": False,
             "threshold": True,
-            "explanation": "The observation indicates that a seatbelt was not detected.",
+            "explanation": "The observation indicates that a seatbelt was not detected for an event classified as a car.",
         })
 
     review_priority = (
@@ -81,6 +81,7 @@ def assess_event(event: TrafficEvent, minimum_confidence: float = 0.8) -> dict[s
         "timestamp": event.timestamp.isoformat().replace("+00:00", "Z"),
         "road_segment": event.road_segment,
         "vehicle_token": event.vehicle_token,
+        "vehicle_type": event.vehicle_type,
         "evidence_confidence": event.evidence_confidence,
         "review_priority": review_priority if violations else "no_candidate_flag",
         "human_review_required": bool(violations),
@@ -99,17 +100,24 @@ def build_report(events: Iterable[TrafficEvent], minimum_confidence: float = 0.8
     assessments = [assess_event(event, minimum_confidence) for event in event_list]
     violation_types: Counter[str] = Counter()
     severity_counts: Counter[str] = Counter()
-    road_segment_counts: Counter[str] = Counter()
+    road_segment_counts: dict[str, dict[str, int]] = {}
     for assessment in assessments:
+        segment = assessment["road_segment"]
+        segment_counts = road_segment_counts.setdefault(
+            segment, {"event_count": 0, "flagged_event_count": 0, "candidate_flag_count": 0}
+        )
+        segment_counts["event_count"] += 1
+        if assessment["human_review_required"]:
+            segment_counts["flagged_event_count"] += 1
+        segment_counts["candidate_flag_count"] += assessment["violation_count"]
         for violation in assessment["violations"]:
             violation_types[violation["type"]] += 1
             severity_counts[violation["severity"]] += 1
-            road_segment_counts[assessment["road_segment"]] += 1
 
     flagged_events = sum(item["human_review_required"] for item in assessments)
     total_flags = sum(violation_types.values())
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "engine_version": RULE_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "disclaimer": DISCLAIMER,
@@ -124,7 +132,7 @@ def build_report(events: Iterable[TrafficEvent], minimum_confidence: float = 0.8
         "aggregates": {
             "by_violation_type": dict(sorted(violation_types.items())),
             "by_severity": dict(sorted(severity_counts.items())),
-            "by_road_segment": dict(sorted(road_segment_counts.items())),
+            "by_road_segment": {key: road_segment_counts[key] for key in sorted(road_segment_counts)},
         },
         "events": assessments,
     }
