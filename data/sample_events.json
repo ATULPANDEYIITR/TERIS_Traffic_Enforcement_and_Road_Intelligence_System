@@ -1,0 +1,52 @@
+{
+  "events": [
+    {
+      "event_id": "DEMO-001",
+      "timestamp": "2026-12-23T08:00:00+05:30",
+      "road_segment": "NH-27 / Segment-A",
+      "vehicle_token": "demo-vehicle-a1",
+      "observed_speed_kph": 78,
+      "speed_limit_kph": 60,
+      "signal_state": "GREEN",
+      "crossed_signal": false,
+      "helmet_worn": null,
+      "seatbelt_worn": true,
+      "evidence_confidence": 0.96
+    },
+    {
+      "event_id": "DEMO-002",
+      "timestamp": "2026-12-23T08:04:00+05:30",
+      "road_segment": "NH-27 / Segment-A",
+      "vehicle_token": "demo-vehicle-b2",
+      "observed_speed_kph": 52,
+      "speed_limit_kph": 60,
+      "signal_state": "RED",
+      "crossed_signal": true,
+      "helmet_worn": null,
+      "seatbelt_worn": null,
+      "evidence_confidence": 0.91
+    },
+    {
+      "event_id": "DEMO-003",
+      "timestamp": "2026-12-23T08:09:00+05:30",
+      "road_segment": "Ring Road / Segment-C",
+      "vehicle_token": "demo-vehicle-c3",
+      "observed_speed_kph": 42,
+      "speed_limit_kph": 40,
+      "helmet_worn": false,
+      "seatbelt_worn": true,
+      "evidence_confidence": 0.64
+    },
+    {
+      "event_id": "DEMO-004",
+      "timestamp": "2026-12-23T08:13:00+05:30",
+      "road_segment": "Ring Road / Segment-C",
+      "vehicle_token": "demo-vehicle-d4",
+      "observed_speed_kph": 38,
+      "speed_limit_kph": 40,
+      "helmet_worn": null,
+      "seatbelt_worn": null,
+      "evidence_confidence": 0.99
+    }
+  ]
+}

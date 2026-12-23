@@ -1,0 +1,95 @@
+"""Command-line interface for the TERIS screening engine."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+from typing import Sequence
+
+from . import __version__
+from .engine import build_report
+from .io import load_events, write_json_atomic
+
+
+def _confidence_value(value: str) -> float:
+    try:
+        parsed = float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("confidence must be a number between 0 and 1") from exc
+    if not 0 <= parsed <= 1:
+        raise argparse.ArgumentTypeError("confidence must be between 0 and 1")
+    return parsed
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="teris",
+        description="Screen traffic observations and produce human-review intelligence reports.",
+        epilog="TERIS flags candidates only. It does not identify people, establish guilt, or issue penalties.",
+    )
+    parser.add_argument("--version", action="version", version=f"TERIS {__version__}")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    analyze = commands.add_parser("analyze", help="analyze a JSON or CSV observation file")
+    analyze.add_argument("input", type=Path, help="input .json or .csv file")
+    analyze.add_argument("--output", "-o", type=Path, help="write report JSON to this path instead of stdout")
+    analyze.add_argument("--min-confidence", type=_confidence_value, help="confidence threshold for review triage (default: 0.80 or TERIS_MIN_CONFIDENCE)")
+
+    validate = commands.add_parser("validate", help="validate an input file without screening it")
+    validate.add_argument("input", type=Path, help="input .json or .csv file")
+
+    demo = commands.add_parser("demo", help="run the bundled synthetic observation dataset")
+    demo.add_argument("--output", "-o", type=Path, help="write report JSON to this path instead of stdout")
+    demo.add_argument("--min-confidence", type=_confidence_value, help="confidence threshold for review triage (default: 0.80 or TERIS_MIN_CONFIDENCE)")
+    return parser
+
+
+def _configured_confidence(explicit: float | None) -> float:
+    if explicit is not None:
+        return explicit
+    raw = os.environ.get("TERIS_MIN_CONFIDENCE", "0.80")
+    try:
+        return _confidence_value(raw)
+    except argparse.ArgumentTypeError as exc:
+        raise ValueError(f"invalid TERIS_MIN_CONFIDENCE: {exc}") from exc
+
+
+def _emit_report(report: dict, output: Path | None) -> None:
+    if output is None:
+        json.dump(report, sys.stdout, indent=2, ensure_ascii=False, allow_nan=False)
+        sys.stdout.write("\n")
+    else:
+        write_json_atomic(output, report)
+        print(f"Report written to {output}")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "validate":
+            events = load_events(args.input)
+            print(f"Valid: {len(events)} event(s).")
+            return 0
+
+        confidence = _configured_confidence(args.min_confidence)
+        if args.command == "demo":
+            input_path = Path(__file__).resolve().parent.parent / "data" / "sample_events.json"
+        else:
+            input_path = args.input
+        if args.output is not None and args.output.resolve() == input_path.resolve():
+            raise ValueError("output path must not overwrite the input file")
+        events = load_events(input_path)
+        report = build_report(events, confidence)
+        _emit_report(report, args.output)
+        return 0
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
