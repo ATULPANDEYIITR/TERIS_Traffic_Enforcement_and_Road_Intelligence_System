@@ -25,8 +25,13 @@
 - [x] Add explicit Python and C++ severity-threshold boundary tests.
 - [x] Convert UTC timestamp boundary overflows into clear validation errors.
 - [x] Test the actual top-level CLI script with subprocess checks for version, validation and report generation.
+- [x] Add a strict, versioned JSON rule configuration with validated severity ratios, rule switches and time-bucket settings.
+- [x] Add CLI configuration loading, validation and documented precedence for confidence overrides.
+- [x] Add UTC time-window aggregates with event, flagged-event and candidate-flag counts.
+- [x] Add applicable-field coverage metrics for speed, signal, vehicle type, helmet and seatbelt observations.
+- [x] Verify configuration parsing, rule toggles, custom thresholds, override precedence, time buckets and coverage metrics with regression tests.
 - [ ] Verify a fresh Git clone and remote push/tag operations from a network-enabled Git environment.
-- [ ] Verify GitHub Actions completes successfully for the latest patch commit on the pushed default branch.
+- [ ] Verify GitHub Actions completes successfully for the latest 1.2.0 commit on the pushed default branch.
 - [ ] Verify a container image build using Docker; Docker is unavailable in this execution environment.
 
 ## Prioritized milestones
@@ -34,7 +39,7 @@
 1. **M1 - Working screening engine:** completed. Strict event parsing, explainable candidate rules, deterministic report aggregation and CLI.
 2. **M2 - Native utility and quality:** completed. C++17 edge speed screening, automated tests, validation/error coverage and explicit severity-boundary tests.
 3. **M3 - Delivery and security:** completed locally. CI, non-root container image, data-handling guidance, input limits and safe report writing.
-4. **M4 - Remote verification:** original implementation and documentation commits have successful GitHub Actions runs. A report-verification job exposed a stale top-level hello-world entry point; it is corrected and covered by subprocess tests in the 1.1.1 patch. Re-run CI. Fresh-clone, Docker runtime and Git tag verification remain blocked by the execution/connector environment.
+4. **M4 - Remote verification:** 1.1.1 entry-point fix and previous commits have successful GitHub Actions runs. The 1.2.0 configuration, time-window and data-quality work has passed local Python/C++ checks; remote CI, fresh-clone, Docker runtime and Git tag verification remain pending.
 
 ## Scope decisions
 

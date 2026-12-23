@@ -2,6 +2,23 @@
 
 All notable changes to TERIS are documented here.
 
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- Versioned JSON rule configuration with strict schema, duplicate-key rejection, bounded file size and validation of thresholds, time buckets and rule switches.
+- Configurable speeding severity ratios, rule enablement, review-confidence threshold and UTC analytics window.
+- `validate-config` CLI command and `--config` support for batch and demo analysis.
+- UTC time-window aggregates for event totals, flagged events and candidate flags.
+- Data-quality coverage counts and percentages for speed, signal state, vehicle class and class-applicable helmet/seatbelt observations.
+- Regression tests for configuration validation, rule switches, override precedence, time buckets and coverage calculations.
+
+### Improved
+
+- Include the active rule configuration in each report for reproducibility.
+- Bundle the default rule file in the Docker image.
+- Document configuration precedence, coverage denominators and UTC time-window behavior.
+
 ## [1.1.1] - 2026-12-23
 
 ### Fixed

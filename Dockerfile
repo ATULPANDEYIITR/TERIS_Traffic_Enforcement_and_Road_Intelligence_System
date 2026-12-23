@@ -7,6 +7,7 @@ WORKDIR /app
 COPY main.py ./main.py
 COPY teris ./teris
 COPY data ./data
+COPY config ./config
 
 RUN addgroup --system --gid 10001 teris \
     && adduser --system --uid 10001 --ingroup teris teris \

@@ -6,7 +6,7 @@
 #include <string>
 
 namespace {
-constexpr const char* kVersion = "1.1.1";
+constexpr const char* kVersion = "1.2.0";
 
 struct SpeedScreeningResult {
     bool candidate{};

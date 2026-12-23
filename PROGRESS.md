@@ -22,6 +22,23 @@ TERIS v1.1.1 integration fix has been prepared locally. The currently published 
 - Local verification passed: Python 42/42 tests; Python compile check; direct top-level version, validation and demo commands; report schema and expected counts; fresh CMake configure/build; CTest 3/3; C++ command output parsed as valid JSON.
 - Secret-pattern scan found no obvious credentials or private-key blocks in the reviewed source and configuration files.
 
+
+## TERIS 1.2.0 hardening completed locally
+
+- Added `teris/config.py` and `config/default_rules.json` with strict, bounded JSON configuration, semantic rule-set version, confidence threshold, speed severity ratios, UTC bucket size and individual rule toggles. Unknown fields, duplicate keys, non-finite values, invalid ratios and invalid toggles are rejected.
+- Added `validate-config` and `--config` CLI support. Confidence precedence is command-line override, then `TERIS_MIN_CONFIDENCE`, then the loaded rule file.
+- Added per-event UTC bucket timestamps and report aggregation by UTC time window, with event, flagged-event and candidate-flag counts.
+- Added `data_quality.field_coverage` for speed, signal state, vehicle type and applicable helmet/seatbelt observations. Unknown values remain unknown; inapplicable equipment fields are excluded from the denominator.
+- Added configuration, custom-rule, override-precedence, time-window, applicable-field-coverage and day-boundary regression tests.
+- Updated report schema to 1.2, engine/Python/C++/CMake version to 1.2.0, Docker image contents, CI report assertions, README, `.env.example`, CHANGELOG and plan.
+- Local verification passed: Python 61/61 tests; Python bytecode compilation; `validate-config`; sample validation; demo report contract (4 events, 3 flagged events, 4 candidate flags); C++17 build and CTest 3/3. Ruff is not installed in this local environment; GitHub Actions installs it in its Python matrix.
+
+## 1.2.0 pending remote verification
+
+- Publish the tested changes to `main` with a fast-forward-only commit.
+- Re-run Python 3.11/3.12/3.13 and C++ CI for the exact published commit.
+- Fresh clone, Docker image build/run, and `backup-before-agent` tag remain blocked as previously recorded.
+
 ## Decisions
 
 - Flags remain candidate observations, not findings of guilt. No automated challan, fine, payment or enforcement action is added.

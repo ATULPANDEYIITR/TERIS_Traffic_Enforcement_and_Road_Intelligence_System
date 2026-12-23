@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 
+from teris.config import RuleConfig
 from teris.engine import assess_event, build_report
 from teris.models import TrafficEvent
 
@@ -105,6 +106,73 @@ class EngineTests(unittest.TestCase):
             crossed_signal=False,
         ))
         self.assertEqual(result["violation_count"], 0)
+
+
+    def test_rule_configuration_changes_speed_severity_thresholds(self):
+        config = RuleConfig(high_speed_ratio=1.4, critical_speed_ratio=1.8)
+        result = assess_event(event(
+            observed_speed_kph=78,
+            speed_limit_kph=60,
+            signal_state="GREEN",
+            crossed_signal=False,
+            helmet_worn=None,
+            seatbelt_worn=None,
+        ), rule_config=config)
+        self.assertEqual(result["violations"][0]["severity"], "moderate")
+
+    def test_disabled_rule_does_not_emit_candidate(self):
+        config = RuleConfig(enable_speeding=False)
+        result = assess_event(event(
+            observed_speed_kph=90,
+            speed_limit_kph=60,
+            signal_state="GREEN",
+            crossed_signal=False,
+            helmet_worn=None,
+            seatbelt_worn=None,
+        ), rule_config=config)
+        self.assertEqual(result["violation_count"], 0)
+
+    def test_report_contains_time_window_analytics(self):
+        first = event(timestamp="2026-12-23T02:02:00Z")
+        second = event(event_id="E-2", timestamp="2026-12-23T02:14:00Z")
+        third = event(event_id="E-3", timestamp="2026-12-23T02:17:00Z")
+        config = RuleConfig(time_bucket_minutes=15)
+        report = build_report([first, second, third], rule_config=config)
+        buckets = report["aggregates"]["by_time_window_utc"]
+        self.assertEqual(list(buckets), ["2026-12-23T02:00:00Z", "2026-12-23T02:15:00Z"])
+        self.assertEqual(buckets["2026-12-23T02:00:00Z"]["event_count"], 2)
+        self.assertEqual(buckets["2026-12-23T02:15:00Z"]["event_count"], 1)
+
+    def test_report_contains_applicable_field_coverage(self):
+        report = build_report([
+            event(vehicle_type="two_wheeler", helmet_worn=False, seatbelt_worn=None),
+            event(event_id="E-2", vehicle_type="car", helmet_worn=None, seatbelt_worn=True),
+            event(event_id="E-3", vehicle_type=None, helmet_worn=None, seatbelt_worn=None),
+        ])
+        quality = report["data_quality"]["field_coverage"]
+        self.assertEqual(quality["vehicle_type"]["coverage_percent"], 66.67)
+        self.assertEqual(quality["helmet_observation"]["applicable_events"], 1)
+        self.assertEqual(quality["helmet_observation"]["coverage_percent"], 100.0)
+        self.assertEqual(quality["seatbelt_observation"]["applicable_events"], 1)
+        self.assertEqual(quality["seatbelt_observation"]["coverage_percent"], 100.0)
+
+    def test_rule_config_confidence_is_used_when_no_override_is_passed(self):
+        config = RuleConfig(minimum_evidence_confidence=0.99)
+        result = assess_event(event(evidence_confidence=0.95), rule_config=config)
+        self.assertEqual(result["review_priority"], "low_confidence_manual_review")
+
+    def test_report_records_effective_rule_config_confidence(self):
+        config = RuleConfig(minimum_evidence_confidence=0.91)
+        report = build_report([event()], rule_config=config)
+        self.assertEqual(report["configuration"]["effective_minimum_evidence_confidence"], 0.91)
+
+    def test_time_bucket_supports_day_spanning_windows(self):
+        early = event(timestamp="2026-12-23T23:50:00Z")
+        late = event(event_id="E-2", timestamp="2026-12-24T00:10:00Z")
+        report = build_report([early, late], rule_config=RuleConfig(time_bucket_minutes=60))
+        self.assertEqual(list(report["aggregates"]["by_time_window_utc"]), [
+            "2026-12-23T23:00:00Z", "2026-12-24T00:00:00Z"
+        ])
 
     def test_empty_report_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "at least one event"):

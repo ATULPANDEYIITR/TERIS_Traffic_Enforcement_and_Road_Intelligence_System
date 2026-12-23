@@ -38,13 +38,15 @@ jobs:
           python -m compileall -q main.py teris tests
       - name: Run unit and CLI tests
         run: python -m unittest discover -s tests -v
+      - name: Validate default rules
+        run: python main.py validate-config
       - name: Validate bundled sample
         run: python main.py validate data/sample_events.json
       - name: Run end-to-end demo
         run: python main.py demo --output /tmp/teris-report.json
       - name: Verify generated report
         run: |
-          python -c "import json; r=json.load(open('/tmp/teris-report.json', encoding='utf-8')); assert r['schema_version']=='1.1'; assert r['engine_version']=='1.1.1'; assert r['summary']['total_events']==4; assert r['summary']['flagged_events']==3; assert r['summary']['candidate_flags']==4; assert all('event_count' in v and 'candidate_flag_count' in v for v in r['aggregates']['by_road_segment'].values())"
+          python -c "import json; r=json.load(open('/tmp/teris-report.json', encoding='utf-8')); assert r['schema_version']=='1.2'; assert r['engine_version']=='1.2.0'; assert r['summary']['total_events']==4; assert r['summary']['flagged_events']==3; assert r['summary']['candidate_flags']==4; assert r['configuration']['rules_version']=='1.0.0'; assert len(r['aggregates']['by_time_window_utc'])==1; assert r['data_quality']['field_coverage']['speed_measurement']['coverage_percent']==100.0; assert all('event_count' in v and 'candidate_flag_count' in v for v in r['aggregates']['by_road_segment'].values())"
 
   cpp-build:
     name: C++17 build and CTest

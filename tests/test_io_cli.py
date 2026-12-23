@@ -153,6 +153,53 @@ class CliTests(unittest.TestCase):
             self.assertEqual(report["summary"]["total_events"], 4)
             self.assertIn("Report written", stdout.getvalue())
 
+
+    def test_validate_config_reports_version(self):
+        stdout = StringIO()
+        with redirect_stdout(stdout):
+            code = main(["validate-config"])
+        self.assertEqual(code, 0)
+        self.assertIn("Valid rule configuration 1.0.0", stdout.getvalue())
+
+    def test_custom_rule_config_changes_demo_report(self):
+        payload = {
+            "schema_version": "1.0",
+            "rules_version": "2.0.0",
+            "minimum_evidence_confidence": 0.8,
+            "speed_severity": {"high_ratio": 1.4, "critical_ratio": 1.8},
+            "time_bucket_minutes": 15,
+            "enabled_rules": {"speeding": False, "red_light": True, "helmet": True, "seatbelt": True},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "rules.json"
+            output = Path(directory) / "report.json"
+            config.write_text(json.dumps(payload), encoding="utf-8")
+            code = main(["demo", "--config", str(config), "--output", str(output)])
+            report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(code, 0)
+        self.assertEqual(report["configuration"]["rules_version"], "2.0.0")
+        self.assertFalse(report["configuration"]["enabled_rules"]["speeding"])
+        self.assertEqual(report["configuration"]["time_bucket_minutes"], 15)
+        self.assertEqual(report["summary"]["candidate_flags"], 2)
+
+    def test_cli_confidence_override_takes_precedence_over_config(self):
+        payload = {
+            "schema_version": "1.0",
+            "rules_version": "1.0.0",
+            "minimum_evidence_confidence": 0.99,
+            "speed_severity": {"high_ratio": 1.25, "critical_ratio": 1.5},
+            "time_bucket_minutes": 60,
+            "enabled_rules": {"speeding": True, "red_light": True, "helmet": True, "seatbelt": True},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "rules.json"
+            output = Path(directory) / "report.json"
+            config.write_text(json.dumps(payload), encoding="utf-8")
+            code = main(["demo", "--config", str(config), "--min-confidence", "0.7", "--output", str(output)])
+            report = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(code, 0)
+        self.assertEqual(report["configuration"]["effective_minimum_evidence_confidence"], 0.7)
+
     def test_validate_prints_count(self):
         stdout = StringIO()
         with redirect_stdout(stdout):
@@ -200,7 +247,7 @@ class EntrypointTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "TERIS 1.1.1")
+        self.assertEqual(result.stdout.strip(), "TERIS 1.2.0")
 
     def test_script_entrypoint_validates_sample(self):
         result = subprocess.run(
@@ -226,8 +273,8 @@ class EntrypointTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(output.is_file())
             report = json.loads(output.read_text(encoding="utf-8"))
-            self.assertEqual(report["schema_version"], "1.1")
-            self.assertEqual(report["engine_version"], "1.1.1")
+            self.assertEqual(report["schema_version"], "1.2")
+            self.assertEqual(report["engine_version"], "1.2.0")
             self.assertEqual(report["summary"]["total_events"], 4)
             self.assertEqual(report["summary"]["candidate_flags"], 4)
 
