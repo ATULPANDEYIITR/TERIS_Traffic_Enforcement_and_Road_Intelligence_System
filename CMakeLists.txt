@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(TERIS_Traffic_Enforcement_and_Road_Intelligence_System VERSION 1.1.0 LANGUAGES CXX)
+project(TERIS_Traffic_Enforcement_and_Road_Intelligence_System VERSION 1.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

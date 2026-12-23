@@ -2,7 +2,7 @@
 
 ## Current status
 
-TERIS v1.1.0 hardening changes have been prepared locally for publication. The currently published default-branch commit before this pass is `fe1bd1d984d0aadca667163b0757a964fcb46546`.
+TERIS v1.1.1 integration fix has been prepared locally. The currently published default-branch commit before this patch is `aadaad91027ae7deda66cd33b52584517a51cfbf`.
 
 ## Completed locally
 
@@ -15,10 +15,11 @@ TERIS v1.1.0 hardening changes have been prepared locally for publication. The c
 - Changed road-segment aggregates to report `event_count`, `flagged_event_count` and `candidate_flag_count` separately.
 - Hardened input/output alias detection to prevent report output from replacing an input through a hard link.
 - Added regression coverage for duplicate JSON keys, non-standard constants, oversized numbers, malformed/incomplete CSV, invalid Unicode, vehicle classification, token shape, hard-link aliases and speed-severity boundaries.
-- Converted timezone UTC-normalization overflows into an actionable validation error and added a year-boundary regression test.
+- Converted UTC timestamp normalization overflows into an actionable validation error and added a year-boundary regression test.
 - Ignored custom CMake build directory names to keep local build output out of source control.
-- Updated report schema to 1.1 and synchronized Python/C++/CMake versions to 1.1.0. Expanded README, changelog, security guidance and contributor instructions.
-- Local verification passed: Python 39/39 tests; Python compile check; sample validation; demo report schema and expected counts; fresh CMake configure/build; CTest 3/3; C++ command output parsed as valid JSON.
+- Updated report schema to 1.1 and synchronized Python/C++/CMake versions to 1.1.1. Expanded README, changelog, security guidance and contributor instructions.
+- Replaced the legacy top-level hello-world script with the actual TERIS CLI entry point and added subprocess tests for its version, validation and report-generation commands. The previous remote CI run exposed this gap because unit tests called the package CLI directly while the top-level script remained stale.
+- Local verification passed: Python 42/42 tests; Python compile check; direct top-level version, validation and demo commands; report schema and expected counts; fresh CMake configure/build; CTest 3/3; C++ command output parsed as valid JSON.
 - Secret-pattern scan found no obvious credentials or private-key blocks in the reviewed source and configuration files.
 
 ## Decisions
@@ -35,11 +36,11 @@ TERIS v1.1.0 hardening changes have been prepared locally for publication. The c
 - The GitHub connector exposes branch/ref updates but no tag-creation action. The backup branch exists, but the specifically requested `backup-before-agent` tag remains unavailable.
 - Docker is not installed locally, so the image cannot be built or run here.
 - No deployment target or hosted API is configured; TERIS remains a batch CLI without a live service URL.
-- GitHub Actions must re-run for the new hardening commit before it can be called green.
+- GitHub Actions must re-run for the 1.1.1 entry-point fix. The preceding run `51230095829` failed at generated-report verification on all three Python versions because the stale top-level script did not invoke TERIS; Python package tests and the C++ job passed.
 
 ## Next steps
 
-1. Publish this tested hardening pass to `main` with a fast-forward-only commit.
+1. Publish this tested 1.1.1 entry-point fix to `main` with a fast-forward-only commit.
 2. Verify the new GitHub Actions run for the resulting branch head.
 3. Complete fresh-clone and Docker build/run checks when a network-enabled Git/Docker environment is available.
 4. Create the `backup-before-agent` tag at original commit `cb365fc7546629c5fd7ffa15f262eff03d40e4e1` when a tag-capable interface is available; do not move or replace the backup branch.

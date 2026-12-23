@@ -1,10 +1,7 @@
-"""
-TERIS_Traffic_Enforcement_and_Road_Intelligence_System
-"""
+"""TERIS command-line entry point."""
 
-def main():
-    print("Project initialized successfully.")
+from teris.cli import main
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

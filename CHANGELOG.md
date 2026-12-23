@@ -2,6 +2,15 @@
 
 All notable changes to TERIS are documented here.
 
+## [1.1.1] - 2026-12-23
+
+### Fixed
+
+- Replace the legacy top-level hello-world script with the actual TERIS CLI entry point.
+- Add subprocess integration tests for the documented script commands so packaging and CI validate the real user entry point.
+- Convert UTC timestamp normalization overflows at the datetime range boundaries into a clear validation error.
+- Verify the report engine version as part of the end-to-end CI check.
+
 ## [1.1.0] - 2026-12-23
 
 ### Improved
@@ -13,7 +22,6 @@ All notable changes to TERIS are documented here.
 - Prevent report output from overwriting an input file through hard links.
 - Extend regression tests and make CI validate the generated report structure and known synthetic counts.
 - Handle malformed quoted CSV and extremely large numeric inputs as actionable validation errors instead of uncaught exceptions.
-- Convert timezone-normalization boundary overflows into a clear input-validation error.
 
 ## [1.0.0] - 2026-12-23
 

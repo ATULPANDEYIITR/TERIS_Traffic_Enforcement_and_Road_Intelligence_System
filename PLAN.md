@@ -10,8 +10,8 @@
 - [x] Provide confidence-based review triage without silently dropping low-confidence events.
 - [x] Produce machine-readable reports with road-segment, rule and severity aggregates.
 - [x] Provide a C++17 edge speed-screening utility with validation and native self-tests.
-- [x] Add unit, input, integration and command-line tests (39 Python tests and 3 CTest cases pass locally).
-- [x] Add CI for linting, Python-version compatibility and the C++ build/test pipeline.
+- [x] Add unit, input, integration and command-line tests (42 Python tests and 3 CTest cases pass locally).
+- [x] Add CI for Ruff linting, Python versions and the C++ build/test pipeline.
 - [x] Add container packaging, a configuration example, security guidance and contributor instructions.
 - [x] Document architecture, usage, configuration, deployment, limitations and troubleshooting.
 - [x] Run the local Python test suite, sample validation, CLI demo, C++ build and CTest suite.
@@ -23,10 +23,10 @@
 - [x] Convert very large numeric JSON values into validation errors instead of uncaught exceptions.
 - [x] Add stricter CSV parser error handling and reject incomplete/malformed quoted rows.
 - [x] Add explicit Python and C++ severity-threshold boundary tests.
-- [x] Convert timezone UTC-normalization overflow at the datetime range boundaries into a validation error.
-- [x] Ignore all CMake build directories, including custom build-directory names.
+- [x] Convert UTC timestamp boundary overflows into clear validation errors.
+- [x] Test the actual top-level CLI script with subprocess checks for version, validation and report generation.
 - [ ] Verify a fresh Git clone and remote push/tag operations from a network-enabled Git environment.
-- [ ] Verify GitHub Actions completes successfully for the latest hardening commit on the pushed default branch.
+- [ ] Verify GitHub Actions completes successfully for the latest patch commit on the pushed default branch.
 - [ ] Verify a container image build using Docker; Docker is unavailable in this execution environment.
 
 ## Prioritized milestones
@@ -34,7 +34,7 @@
 1. **M1 - Working screening engine:** completed. Strict event parsing, explainable candidate rules, deterministic report aggregation and CLI.
 2. **M2 - Native utility and quality:** completed. C++17 edge speed screening, automated tests, validation/error coverage and explicit severity-boundary tests.
 3. **M3 - Delivery and security:** completed locally. CI, non-root container image, data-handling guidance, input limits and safe report writing.
-4. **M4 - Remote verification:** original implementation and documentation commits have successful GitHub Actions runs. Re-run CI for this hardening pass. Fresh-clone, Docker runtime and Git tag verification remain blocked by the execution/connector environment.
+4. **M4 - Remote verification:** original implementation and documentation commits have successful GitHub Actions runs. A report-verification job exposed a stale top-level hello-world entry point; it is corrected and covered by subprocess tests in the 1.1.1 patch. Re-run CI. Fresh-clone, Docker runtime and Git tag verification remain blocked by the execution/connector environment.
 
 ## Scope decisions
 

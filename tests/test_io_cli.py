@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -186,6 +188,48 @@ class CliTests(unittest.TestCase):
                 code = main(["analyze", str(source), "--output", str(alias)])
             self.assertEqual(code, 2)
             self.assertIn("must not overwrite the input", stderr.getvalue())
+
+
+class EntrypointTests(unittest.TestCase):
+    def test_script_entrypoint_reports_version(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "main.py"), "--version"],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "TERIS 1.1.1")
+
+    def test_script_entrypoint_validates_sample(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "main.py"), "validate", str(ROOT / "data" / "sample_events.json")],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Valid: 4 event(s)", result.stdout)
+
+    def test_script_entrypoint_demo_writes_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "report.json"
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "main.py"), "demo", "--output", str(output)],
+                cwd=ROOT,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(output.is_file())
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(report["schema_version"], "1.1")
+            self.assertEqual(report["engine_version"], "1.1.1")
+            self.assertEqual(report["summary"]["total_events"], 4)
+            self.assertEqual(report["summary"]["candidate_flags"], 4)
 
 
 if __name__ == "__main__":

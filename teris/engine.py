@@ -8,7 +8,7 @@ from typing import Any, Iterable
 
 from .models import TrafficEvent
 
-RULE_VERSION = "1.1.0"
+RULE_VERSION = "1.1.1"
 DISCLAIMER = (
     "Decision support only. A flagged observation is not proof of an offence. "
     "A trained human reviewer must inspect the original evidence and applicable law "
