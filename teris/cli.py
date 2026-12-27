@@ -12,6 +12,7 @@ from typing import Sequence
 from . import __version__
 from .config import RuleConfig, load_rule_config
 from .engine import build_report
+from .intelligence import build_intelligence
 from .io import load_events, paths_refer_to_same_file, write_json_atomic
 
 
@@ -22,6 +23,16 @@ def _confidence_value(value: str) -> float:
         raise argparse.ArgumentTypeError("confidence must be a number between 0 and 1") from exc
     if not 0 <= parsed <= 1:
         raise argparse.ArgumentTypeError("confidence must be between 0 and 1")
+    return parsed
+
+
+def _positive_int(value: str) -> int:
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("top must be an integer between 1 and 1000") from exc
+    if not 1 <= parsed <= 1000:
+        raise argparse.ArgumentTypeError("top must be an integer between 1 and 1000")
     return parsed
 
 
@@ -50,6 +61,13 @@ def build_parser() -> argparse.ArgumentParser:
     demo.add_argument("--output", "-o", type=Path, help="write report JSON to this path instead of stdout")
     demo.add_argument("--config", type=Path, help="JSON rule configuration (defaults to config/default_rules.json)")
     demo.add_argument("--min-confidence", type=_confidence_value, help="override the configured review-priority threshold")
+
+    intelligence = commands.add_parser("intelligence", help="build a privacy-minimized review queue and hotspot brief")
+    intelligence.add_argument("input", type=Path, help="input .json or .csv observation file")
+    intelligence.add_argument("--output", "-o", type=Path, help="write intelligence JSON to this path instead of stdout")
+    intelligence.add_argument("--config", type=Path, help="JSON rule configuration (defaults to config/default_rules.json)")
+    intelligence.add_argument("--min-confidence", type=_confidence_value, help="override the configured review-priority threshold")
+    intelligence.add_argument("--top", type=_positive_int, default=25, help="maximum queue and hotspot rows to return (1-1000; default: 25)")
     return parser
 
 
@@ -97,7 +115,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise ValueError("output path must not overwrite the input file")
         events = load_events(input_path)
         report = build_report(events, confidence, config)
-        _emit_report(report, args.output)
+        output = build_intelligence(report, top_n=args.top) if args.command == "intelligence" else report
+        _emit_report(output, args.output)
         return 0
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)

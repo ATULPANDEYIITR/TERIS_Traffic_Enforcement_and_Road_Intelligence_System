@@ -9,7 +9,7 @@ from typing import Any, Iterable
 from .config import RuleConfig
 from .models import TrafficEvent
 
-ENGINE_VERSION = "1.2.0"
+ENGINE_VERSION = "1.3.0"
 DISCLAIMER = (
     "Decision support only. A flagged observation is not proof of an offence. "
     "A trained human reviewer must inspect the original evidence and applicable law "

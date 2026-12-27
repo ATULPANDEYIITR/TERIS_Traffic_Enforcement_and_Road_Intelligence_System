@@ -14,6 +14,7 @@ TERIS is a local, privacy-conscious traffic observation screening prototype. It 
 - Aggregates by candidate type, severity, road segment and configurable UTC time window.
 - Data-quality metrics show observation coverage for speed, signal, vehicle class, helmet and seatbelt fields.
 - Validated JSON rule configuration supports reproducible thresholds, time buckets and individual rule switches.
+- Operational intelligence briefs rank a privacy-minimized human-review queue, segment hotspots and UTC time windows, with explicit small-sample and data-coverage warnings.
 - C++17 edge-side speed screening utility with bounded numeric inputs and native tests.
 - Synthetic demonstration data, automated tests, GitHub Actions CI and a non-root Docker image.
 
@@ -46,6 +47,7 @@ Analyze your own observations:
 ```bash
 python main.py analyze path/to/events.json --output reports/analysis.json
 python main.py analyze path/to/events.csv --min-confidence 0.85
+python main.py intelligence path/to/events.json --top 25 --output reports/intelligence.json
 python main.py analyze path/to/events.json --config config/custom_rules.json --output reports/custom-report.json
 ```
 
@@ -161,6 +163,19 @@ No credentials, API keys, external services or database are required.
 
 `aggregates.by_time_window_utc` groups total events, flagged events and candidate flags into UTC buckets. `aggregates.by_road_segment` retains the same three measures for each segment. `data_quality.field_coverage` reports applicable, observed and missing counts plus a percentage for speed, signal state, vehicle type and the class-specific helmet/seatbelt observations. Equipment coverage uses only events of an applicable known class; null observations are reported as missing and never converted into candidate violations. If no events apply to an equipment field, its coverage percentage is `null` rather than zero.
 
+## Operational intelligence and review queue
+
+Generate a separate operational brief from the same validated JSON or CSV observations:
+
+```bash
+python main.py intelligence path/to/events.json --top 25 --output reports/intelligence.json
+python main.py intelligence path/to/events.csv --config config/custom_rules.json --min-confidence 0.9
+```
+
+The brief contains a severity-weighted review queue, road-segment and UTC time-window rankings, and alerts for field coverage below 90%. Queue items retain event references, candidate rule explanations, evidence confidence and review reasons, but omit vehicle tokens. A road segment with fewer than 20 observations carries a small-sample warning. `--top` limits each returned list (1-1000, default 25); the brief reports how many queue items were omitted from the displayed page, while retaining the total count. No candidate is suppressed from the underlying analysis.
+
+Severity weights (critical 100, high 60, moderate 30) are transparent ordering aids, not probabilities, legal findings or measures of guilt. Confidence is an evidence-quality review signal, not a probability that an offence occurred. Every candidate requires trained human review against original evidence, sensor calibration, signage and applicable law.
+
 ## Architecture
 
 ```text
@@ -190,6 +205,7 @@ C++17 edge utility: bounded speed input -> candidate screen -> JSON result
 - `teris/io.py`: bounded JSON/CSV ingestion and atomic report output.
 - `teris/config.py`: strict rule-file validation and versioned configuration.
 - `teris/engine.py`: explainable candidate rules, data-quality metrics and UTC time-window aggregation.
+- `teris/intelligence.py`: privacy-minimized review queue, severity-weighted hotspot rankings and data-coverage alerts.
 - `teris/cli.py`: command-line interface.
 - `main.cpp`: small C++17 speed-screening utility for edge-side integration experiments.
 - `tests/`: model, engine, input and command-line tests.

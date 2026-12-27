@@ -34,6 +34,17 @@
 - [ ] Verify GitHub Actions completes successfully for the latest 1.2.0 commit on the pushed default branch.
 - [ ] Verify a container image build using Docker; Docker is unavailable in this execution environment.
 
+## TERIS 1.3.0 operational intelligence milestone
+
+- [x] Build a separate operational intelligence brief without changing the existing analysis-report contract.
+- [x] Add severity-weighted review ordering with explicit evidence-quality verification status.
+- [x] Rank road segments and UTC time windows using counts, rates and severity summaries.
+- [x] Warn on low-volume segment samples and incomplete field coverage.
+- [x] Omit vehicle tokens from the review-queue export.
+- [x] Add bounded CLI output, regression tests and CI assertions for the intelligence workflow.
+- [ ] Verify the new GitHub Actions Python matrix and C++ build on the review branch.
+- [ ] Validate deployment and Docker runtime in a suitable environment before any operational rollout.
+
 ## Prioritized milestones
 
 1. **M1 - Working screening engine:** completed. Strict event parsing, explainable candidate rules, deterministic report aggregation and CLI.

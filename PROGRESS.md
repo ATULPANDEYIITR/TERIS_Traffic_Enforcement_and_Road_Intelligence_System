@@ -39,6 +39,16 @@ TERIS v1.1.1 integration fix has been prepared locally. The currently published 
 - Re-run Python 3.11/3.12/3.13 and C++ CI for the exact published commit.
 - Fresh clone, Docker image build/run, and `backup-before-agent` tag remain blocked as previously recorded.
 
+## TERIS 1.3.0 operational intelligence development
+
+- Created a dedicated feature branch from the verified `main` head.
+- Added a new `intelligence` CLI workflow and separate versioned output contract; the existing event-analysis report schema remains unchanged.
+- Added a severity-weighted review queue, segment/time-window rankings, sample-size warnings and field-coverage alerts.
+- Removed vehicle tokens from intelligence queue output while retaining event references and candidate explanations.
+- Added test coverage for CLI output limiting, token omission and score interpretation, plus CI checks for the synthetic sample.
+- Bumped the package, Python engine, C++ utility and CMake project version to 1.3.0.
+- Remote CI validation is pending the feature-branch push and pull-request workflow run. No Docker runtime or hosted deployment claim is made.
+
 ## Decisions
 
 - Flags remain candidate observations, not findings of guilt. No automated challan, fine, payment or enforcement action is added.
