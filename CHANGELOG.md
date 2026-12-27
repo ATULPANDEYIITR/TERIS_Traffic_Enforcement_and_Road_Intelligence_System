@@ -2,6 +2,22 @@
 
 All notable changes to TERIS are documented here.
 
+## [1.3.0] - 2026-12-27
+
+### Added
+
+- `intelligence` CLI workflow that builds a severity-weighted human-review queue from validated observations.
+- Ranked road-segment and UTC time-window hotspots with event volumes, flagged rates and severity counts.
+- Data-quality alerts for field coverage below 90%, plus small-sample warnings for segments with fewer than 20 observations.
+- Privacy-minimized queue output that omits vehicle tokens and preserves candidate explanations, confidence review status and review reasons.
+- CLI limits for review queue and hotspot output, with explicit returned/omitted queue counts.
+- Unit, CLI and CI checks for ordering, privacy, scoring semantics, coverage alerts and bounded output.
+
+### Governance
+
+- Severity scores are disclosed as review-ordering aids, not probabilities or legal findings. All candidates remain subject to trained human review.
+
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

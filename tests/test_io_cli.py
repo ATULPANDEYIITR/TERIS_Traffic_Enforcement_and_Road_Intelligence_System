@@ -200,6 +200,26 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(report["configuration"]["effective_minimum_evidence_confidence"], 0.7)
 
+    def test_intelligence_cli_writes_privacy_minimized_review_queue(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "intelligence.json"
+            code = main(["intelligence", str(ROOT / "data" / "sample_events.json"), "--top", "2", "--output", str(output)])
+            brief = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(code, 0)
+        self.assertEqual(brief["review_queue"]["total_items"], 3)
+        self.assertEqual(brief["review_queue"]["returned_items"], 2)
+        self.assertEqual(brief["review_queue"]["omitted_items"], 1)
+        self.assertTrue(all("vehicle_token" not in item for item in brief["review_queue"]["items"]))
+        self.assertTrue(brief["road_segment_hotspots"])
+        self.assertIn("not a probability", brief["methodology"]["score_interpretation"])
+
+    def test_intelligence_cli_rejects_invalid_top_limit(self):
+        stderr = StringIO()
+        with redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as raised:
+                main(["intelligence", str(ROOT / "data" / "sample_events.json"), "--top", "0"])
+        self.assertEqual(raised.exception.code, 2)
+
     def test_validate_prints_count(self):
         stdout = StringIO()
         with redirect_stdout(stdout):
@@ -247,7 +267,7 @@ class EntrypointTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "TERIS 1.2.0")
+        self.assertEqual(result.stdout.strip(), "TERIS 1.3.0")
 
     def test_script_entrypoint_validates_sample(self):
         result = subprocess.run(
@@ -274,7 +294,7 @@ class EntrypointTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(report["schema_version"], "1.2")
-            self.assertEqual(report["engine_version"], "1.2.0")
+            self.assertEqual(report["engine_version"], "1.3.0")
             self.assertEqual(report["summary"]["total_events"], 4)
             self.assertEqual(report["summary"]["candidate_flags"], 4)
 
